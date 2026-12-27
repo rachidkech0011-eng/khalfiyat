@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خلفيات زليج</title>
+<style>
+body{margin:0;background:#0c1f1c;color:#e8f1ec;font-family:system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#grid img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;cursor:pointer}
+#view{position:fixed;inset:0;background:#0c1f1c;text-align:center;padding:16px;overflow:auto}
+#view[hidden]{display:none}
+#pic{max-width:100%;max-height:70vh;border-radius:16px}
+button{font:700 1.05rem system-ui;border:0;border-radius:99px;padding:12px 28px;margin:6px;background:#e2b04a;color:#10302b}
+</style>
+</head>
+<body>
+<main>
+<h1>خلفيات زليج</h1>
+<p id="state">كنحمّلو الخلفيات…</p>
+<div id="grid"></div>
+</main>
+<div id="view" hidden>
+<img id="pic" alt="الخلفية">
+<p id="msg"></p>
+<button id="get">تحميل</button>
+<button id="back">رجوع</button>
+</div>
+<script>
+const API='https://api.github.com/repos/rachidkech0011-eng/khalfiyat/contents/';
+const $=id=>document.getElementById(id);
+let name,timer;
+fetch(API).then(r=>{if(!r.ok)throw 0;return r.json()}).then(list=>{
+const pics=list.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name));
+$('state').textContent=pics.length?'ختار الخلفية اللي عجباتك':'مازال ما كاينة حتى خلفية';
+pics.forEach(f=>{const i=new Image();i.loading='lazy';i.alt=f.name;i.src=encodeURIComponent(f.name);
+i.onclick=()=>{name=f.name;$('pic').src=i.src;$('msg').textContent='';$('get').disabled=false;$('view').hidden=false};
+$('grid').append(i)})
+}).catch(()=>$('state').textContent='ما قدرناش نجيبو الخلفيات، عاود من بعد');
+/* بلاصة اللي قبل التحميل: بدلها باللي بغيتي وعيط على done() */
+function beforeDownload(done){let s=5;$('msg').textContent='تسنى '+s;
+timer=setInterval(()=>{if(--s>0)$('msg').textContent='تسنى '+s;else{clearInterval(timer);done()}},1000)}
+$('get').onclick=()=>{$('get').disabled=true;beforeDownload(()=>{
+const a=document.createElement('a');a.href=$('pic').src;a.download=name;document.body.append(a);a.click();a.remove();
+$('msg').textContent='بدا التحميل';$('get').disabled=false})};
+$('back').onclick=()=>{clearInterval(timer);$('view').hidden=true};
+</script>
+</body>
+</html>
